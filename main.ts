@@ -24,9 +24,15 @@ if (posts.length < 1 || posts.length > 4) {
 
 const pattern = /^https:\/\/(x\.com|twitter\.com)\/[^\/]+\/status\/\d+$/;
 const ids = new Set();
-for (const url of posts) {
-  if (typeof url !== "string" || !pattern.test(url)) {
-    console.error(`Invalid post URL: ${url}`);
+for (const rawUrl of posts) {
+  if (typeof rawUrl !== "string") {
+    console.error(`Invalid post URL: ${rawUrl}`);
+    process.exit(1);
+  }
+  // Tolerate a trailing slash, which X sometimes appends to copied links.
+  const url = rawUrl.endsWith("/") ? rawUrl.slice(0, -1) : rawUrl;
+  if (!pattern.test(url)) {
+    console.error(`Invalid post URL: ${rawUrl}`);
     process.exit(1);
   }
   const id = url.split("/status/")[1];
